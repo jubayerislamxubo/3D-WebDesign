@@ -4,11 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import BrandLogo from "./BrandLogo";
 import {
   ArrowUpRight,
-  Bot,
   HeartHandshake,
   RotateCcw,
   Send,
-  Sparkles,
   X,
 } from "lucide-react";
 
@@ -34,7 +32,7 @@ const QUICK_PROMPTS = [
   {
     id: "happy",
     labelEn: "✨ Share Good News",
-    labelBn: "✨ খুশির খবর শেয়ার করি",
+    labelBn: "✨ খুশির খবর শেয়ার করি",
     queryEn: "I'm feeling really happy and inspired today!",
     queryBn: "আজ আমার মনটা অনেক ভালো লাগছে!",
   },
@@ -57,9 +55,36 @@ const QUICK_PROMPTS = [
     labelEn: "🌐 360° Tour",
     labelBn: "🌐 ৩৬০° ট্যুর",
     queryEn: "Explore the 360° Spatial Rooms",
-    queryBn: "৩৬০° ভার্চুয়াল রুম সম্পর্কে জানতে চাই",
+    queryBn: "৩৬০° ভার্চুয়াল রুম সম্পর্কে জানতে চাই",
   },
 ];
+
+// Reusable Executive Suit & Tie Avatar SVG
+function ExecutiveAvatar({ size = "sm" }: { size?: "sm" | "md" }) {
+  const dimensions = size === "md" ? "w-9 h-9" : "w-8 h-8";
+  const iconDimensions = size === "md" ? "w-7 h-7" : "w-6 h-6";
+
+  return (
+    <span
+      className={`relative ${dimensions} rounded-full bg-gradient-to-br from-cyan-400 via-sky-400 to-purple-500 p-[1.5px] shadow-[0_0_15px_rgba(0,243,255,0.35)] shrink-0`}
+    >
+      <span className="w-full h-full rounded-full bg-[#080e24] flex items-center justify-center overflow-hidden">
+        <svg
+          viewBox="0 0 64 64"
+          className={`${iconDimensions} text-cyan-300`}
+          fill="currentColor"
+        >
+          {/* Head & Styled Hair */}
+          <path d="M32 10c-7.5 0-13 5.2-13 13 0 6.8 5.2 13 13 13s13-6.2 13-13c0-7.8-5.5-13-13-13zm0 23.2c-5.6 0-9.8-4.6-9.8-10.2 0-1 .1-1.9.4-2.8 2.4.7 5.7.5 8.8-1.2 2.4-1.3 4.4-1.4 6.6-.4 1.6.7 2.8 1.8 3.6 3.1.1.4.2.9.2 1.3 0 5.6-4.2 10.2-9.8 10.2z" />
+          {/* Suit Shoulders & Tie */}
+          <path d="M12 54c1.5-8.5 7.2-13.2 14.5-14.5l3.5 9.5 2-6-2-3.5h4l-2 3.5 2 6 3.5-9.5C44.8 40.8 50.5 45.5 52 54H12z" />
+        </svg>
+      </span>
+      {/* Live Online Indicator */}
+      <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#070c1f]" />
+    </span>
+  );
+}
 
 export default function AiAndContact({ lang }: AiAndContactProps) {
   const [aiOpen, setAiOpen] = useState(false);
@@ -71,8 +96,8 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
     role: "ai",
     text:
       currentLang === "en"
-        ? "Hi there! I'm XUBO Spatial AI. Whether you want to explore our 3D Shaders & Virtual Rooms or simply share how your day is going—your joys, stress, or thoughts—I'm right here to listen."
-        : "হ্যালো! আমি XUBO Spatial AI। আপনি চাইলে আমাদের ৩ডি শেডার ও ভার্চুয়াল রুম ঘুরে দেখতে পারেন, অথবা একদম বন্ধুর মতো আপনার মনের সুখ-দুঃখ ও যেকোনো কথা শেয়ার করতে পারেন। আমি শুনছি!",
+        ? "Hi there! I'm XUBO AI. Whether you want to explore our 3D Shaders & Virtual Rooms or simply share how your day is going—your joys, stress, or thoughts—I'm right here to listen."
+        : "হ্যালো! আমি XUBO AI। আপনি চাইলে আমাদের ৩ডি শেডার ও ভার্চুয়াল রুম ঘুরে দেখতে পারেন, অথবা একদম বন্ধুর মতো আপনার মনের সুখ-দুঃখ ও যেকোনো কথা শেয়ার করতে পারেন। আমি শুনছি!",
   });
 
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([
@@ -143,7 +168,7 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
         text:
           lang === "en"
             ? "I'm really glad you shared that with me. Heavy days happen to all of us—take a slow deep breath, be gentle with yourself, and tell me what's on your mind if you'd like to talk it through."
-            : "মনের কথাটা শেয়ার করার জন্য ধন্যবাদ। জীবনের কিছু দিন একটু ভারী মনে হতেই পারে—একটু গভীর শ্বাস নিন, নিজেকে সময় দিন। মন হালকা করতে চাইলে খুলে বলতে পারেন, আমি আপনার পাশে আছি।",
+            : "মনের কথাটা শেয়ার করার জন্য ধন্যবাদ। জীবনের কিছু দিন একটু ভারী মনে হতেই পারে—একটু গভীর শ্বাস নিন, নিজেকে সময় দিন। মন হালকা করতে চাইলে খুলে বলতে পারেন, আমি আপনার পাশে আছি।",
       };
     }
 
@@ -160,7 +185,7 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
         text:
           lang === "en"
             ? "That's wonderful to hear! Positive energy makes everything brighter—what made today special for you?"
-            : "শুনে মনটা ভরে গেল! আপনার এই আনন্দের মুহূর্তটাই সবচেয়ে সুন্দর—আজ বিশেষ কী ঘটেছে বলুন তো?",
+            : "শুনে মনটা ভরে গেল! আপনার এই আনন্দের মুহূর্তটাই সবচেয়ে সুন্দর—আজ বিশেষ কী ঘটেছে বলুন তো?",
       };
     }
 
@@ -180,7 +205,7 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
       text:
         lang === "en"
           ? "I'm always here—whether you want to talk about life, share how you're feeling, or explore our interactive 3D shaders and virtual rooms."
-          : "আমি সবসময় আছি—আপনি জীবনের যেকোনো সুখ-দুঃখের গল্প করতে পারেন অথবা আমাদের ৩ডি শেডার ও ভার্চুয়াল রুম ঘুরে দেখতে পারেন।",
+          : "আমি সবসময় আছি—আপনি জীবনের যেকোনো সুখ-দুঃখের গল্প করতে পারেন অথবা আমাদের ৩ডি শেডার ও ভার্চুয়াল রুম ঘুরে দেখতে পারেন।",
     };
   };
 
@@ -281,12 +306,10 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
             {/* AI Header */}
             <div className="bg-gradient-to-r from-cyan-500/15 via-sky-500/10 to-purple-500/15 px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center text-cyan-400 shadow-[0_0_15px_rgba(0,243,255,0.25)]">
-                  <Bot className="w-4 h-4" />
-                </div>
+                <ExecutiveAvatar size="sm" />
                 <div>
                   <p className="font-display font-bold text-xs text-white tracking-wide flex items-center gap-1.5">
-                    <span>XUBO Spatial AI</span>
+                    <span>XUBO AI</span>
                     <HeartHandshake className="w-3.5 h-3.5 text-purple-400" />
                   </p>
                   <p className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
@@ -406,12 +429,10 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
         ) : (
           <button
             onClick={() => setAiOpen(true)}
-            className="group flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#070c1f]/95 backdrop-blur-xl border border-cyan-400/40 text-white font-bold text-xs shadow-[0_10px_35px_rgba(0,243,255,0.28)] hover:border-cyan-400 hover:scale-105 transition cursor-pointer"
+            className="group flex items-center gap-3 pl-2 pr-4 py-2 rounded-full bg-[#070c1f]/95 backdrop-blur-xl border border-cyan-400/40 text-white font-bold text-xs shadow-[0_10px_35px_rgba(0,243,255,0.28)] hover:border-cyan-400 hover:scale-105 transition cursor-pointer"
           >
-            <span className="w-7 h-7 rounded-full bg-gradient-to-r from-cyan-400 to-purple-500 flex items-center justify-center text-slate-950">
-              <Sparkles className="w-3.5 h-3.5" />
-            </span>
-            <span className="font-mono tracking-wider">SPATIAL AI</span>
+            <ExecutiveAvatar size="md" />
+            <span className="font-mono tracking-wider">XUBO AI</span>
           </button>
         )}
       </div>
