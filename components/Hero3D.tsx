@@ -374,7 +374,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
               </a>
             </div>
 
-            {/* Engine Performance Benchmarks (No Portfolio Text) */}
+            
             <div className="pt-6 border-t border-white/10 grid grid-cols-3 gap-4 sm:gap-6 max-w-lg">
               <div>
                 <p className="font-mono text-xl sm:text-3xl font-bold text-white">
