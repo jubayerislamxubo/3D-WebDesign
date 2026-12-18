@@ -101,7 +101,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
     ring2.rotation.y = Math.PI / 3.5;
     coreGroup.add(ring2);
 
-    // Ambient Cosmic Particle Field
+  
     const starCount = 1400;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
