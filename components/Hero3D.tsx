@@ -67,7 +67,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
     const icosahedron = new THREE.Mesh(icoGeo, icoMat);
     coreGroup.add(icosahedron);
 
-    // Crisp Geometric Wireframe Cage
+    
     const wireGeo = new THREE.IcosahedronGeometry(1.62, 1);
     const wireMat = new THREE.MeshBasicMaterial({
       color: 0x00f3ff,
@@ -78,7 +78,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
     const wireMesh = new THREE.Mesh(wireGeo, wireMat);
     coreGroup.add(wireMesh);
 
-    // Dual Orbital Rings
+    
     const ring1 = new THREE.Mesh(
       new THREE.TorusGeometry(2.35, 0.016, 16, 120),
       new THREE.MeshBasicMaterial({
