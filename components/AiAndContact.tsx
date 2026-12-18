@@ -295,7 +295,7 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
         </div>
 
         <p className="font-mono text-[11px] text-slate-400">
-          © {new Date().getFullYear()} JUBAYER XUBO • SPATIAL 3D ENGINE
+          © 2026 JUBAYER XUBO • SPATIAL 3D ENGINE
         </p>
       </footer>
 
