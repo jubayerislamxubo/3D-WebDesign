@@ -8,7 +8,7 @@ import {
   ArrowDownRight,
   Box,
   Compass,
-  Layers,
+  
   Play,
   Sparkles,
 } from "lucide-react";

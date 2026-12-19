@@ -228,7 +228,7 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
                 </div>
                 <div>
                   <p className="font-display font-bold text-xs sm:text-sm text-white tracking-wide flex items-center gap-2">
-                    <span>JUBAYER XUBO // SPATIAL OS v3.0</span>
+                    <span> XUBO // SPATIAL OS v3.0</span>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-400 font-mono text-[9px]">
                       ONLINE
                     </span>
@@ -249,7 +249,7 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
               </button>
             </div>
 
-            {/* OS Modules Grid */}
+            
             <div className="p-4 sm:p-5 space-y-2.5 max-h-[65vh] overflow-y-auto">
               {OS_MODULES.map((mod) => {
                 const Icon = mod.icon;
