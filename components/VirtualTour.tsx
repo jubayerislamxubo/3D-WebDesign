@@ -33,7 +33,7 @@ const SPATIAL_ROOMS = [
     name: "Cyber Design Atrium",
     nameBn: "সাইবার ডিজাইন অ্যাট্রিয়াম",
     desc: "Main holographic architectural studio where Next.js & spatial 3D interfaces are prototyped.",
-    descBn: "হোলোগ্রাফিক স্টুডিও যেখানে আধুনিক Next.js ও ৩ডি ওয়েব ইন্টারফেস ডিজাইন করা হয়।",
+    descBn: "হোলোগ্রাফিক স্টুডিও যেখানে আধুনিক Next.js ও ৩ডি ওয়েব ইন্টারফেস ডিজাইন করা হয়।",
     primaryHex: "#00f3ff",
     secondaryHex: "#38bdf8",
     bgTop: "#030b1f",
@@ -52,7 +52,7 @@ const SPATIAL_ROOMS = [
       {
         id: "h2",
         title: "Real-Time PBR Lighting",
-        titleBn: "রিয়েল-টাইম PBR লাইটিং",
+        titleBn: "রিয়েল-টাইম PBR লাইটিং",
         spec: "THREE.JS • WEBGL 2.0",
         desc: "Physically based reflections and 60FPS interactive camera choreography.",
         descBn: "ফিজিক্যালি-বেজড রিফ্লেকশন ও ৬০ FPS ইন্টার‍্যাক্টিভ ক্যামেরা সিস্টেম।",
@@ -63,7 +63,7 @@ const SPATIAL_ROOMS = [
         titleBn: "ডিজাইন টোকেন ভল্ট",
         spec: "TYPESCRIPT • ATOMIC UI",
         desc: "Modular component architecture built for rapid enterprise deployment.",
-        descBn: "দ্রুত এন্টারপ্রাইজ ডিপ্লয়মেন্টের জন্য মডুলার কম্পোনেন্ট আর্কিটেকচার।",
+        descBn: "দ্রুত এন্টারপ্রাইজ ডিপ্লয়মেন্টের জন্য মডুলার কম্পোনেন্ট আর্কিটেকচার।",
       },
     ] as HotspotItem[],
   },
@@ -73,7 +73,7 @@ const SPATIAL_ROOMS = [
     name: "GLSL Shader Foundry",
     nameBn: "GLSL শেডার ফাউন্ড্রি",
     desc: "High-frequency GPU compute chamber running custom vertex & fragment distortion shaders.",
-    descBn: "হাই-স্পিড GPU চেম্বার যেখানে কাস্টম ওয়েবজিএল ও ফ্লুইড শেডার তৈরি করা হয়।",
+    descBn: "হাই-স্পিড GPU চেম্বার যেখানে কাস্টম ওয়েবজিএল ও ফ্লুইড শেডার তৈরি করা হয়।",
     primaryHex: "#a855f7",
     secondaryHex: "#ec4899",
     bgTop: "#0d041c",
@@ -84,10 +84,10 @@ const SPATIAL_ROOMS = [
       {
         id: "s1",
         title: "Liquid Wave Synthesizer",
-        titleBn: "লিকুইড ওয়েভ সিন্থেসাইজার",
+        titleBn: "লিকুইড ওয়েভ সিন্থেসাইজার",
         spec: "GLSL FRAGMENT • FBM NOISE",
         desc: "Procedural simplex & FBM plasma waves reacting at sub-millisecond latency.",
-        descBn: "মিলিসেকেন্ড রেসপন্সে কাজ করা প্রোসিডুরাল প্লাজমা ওয়েভ ইঞ্জিন।",
+        descBn: "মিলিসেকেন্ড রেসপন্সে কাজ করা প্রোসিডুরাল প্লাজমা ওয়েভ ইঞ্জিন।",
       },
       {
         id: "s2",
@@ -95,7 +95,7 @@ const SPATIAL_ROOMS = [
         titleBn: "ক্রোম্যাটিক RGB লেন্স",
         spec: "POST-PROCESSING PIPELINE",
         desc: "Dynamic optical dispersion and shockwave displacement matrices.",
-        descBn: "ডাইনামিক অপটিক্যাল ডিসপারশন এবং শকওয়েভ ডিসপ্লেসমেন্ট সিস্টেম।",
+        descBn: "ডাইনামিক অপটিক্যাল ডিসপারশন এবং শকওয়েভ ডিসপ্লেসমেন্ট সিস্টেম।",
       },
       {
         id: "s3",
@@ -132,7 +132,7 @@ const SPATIAL_ROOMS = [
       {
         id: "m2",
         title: "Madrasa ERP Realtime DB",
-        titleBn: "মাদ্রাসা ERP রিয়েলটাইম ডেটাবেস",
+        titleBn: "মাদ্রাসা ERP রিয়েলটাইম ডেটাবেস",
         spec: "SUPABASE • POSTGRES • AUTH",
         desc: "Automated fee ledger, payroll, and attendance tracking with role security.",
         descBn: "অটোমেটেড ফি লেজার, পেরোল ও রোল-বেজড সিকিউরিটি সিস্টেম।",
@@ -199,17 +199,21 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
     if (!container) return;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      72,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      100
-    );
+    const initW = container.clientWidth || 320;
+    const initH = container.clientHeight || 320;
+
+    const camera = new THREE.PerspectiveCamera(72, initW / initH, 0.1, 100);
     camera.position.set(0, 0, 0.01);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setSize(initW, initH);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
     // 1. High-Resolution Equirectangular Architectural Dome Texture
@@ -218,7 +222,6 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
     panoCanvas.height = 1024;
     const ctx = panoCanvas.getContext("2d")!;
 
-    // Rich vertical space-to-horizon gradient
     const grad = ctx.createLinearGradient(0, 0, 0, 1024);
     grad.addColorStop(0, room.bgTop);
     grad.addColorStop(0.45, "#060b1d");
@@ -228,13 +231,11 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 2048, 1024);
 
-    // Horizon Glow Band
     ctx.fillStyle = room.primaryHex;
     ctx.globalAlpha = 0.14;
     ctx.fillRect(0, 495, 2048, 34);
     ctx.globalAlpha = 1;
 
-    // Architectural Longitude & Latitude Lines
     ctx.strokeStyle = room.primaryHex;
     ctx.lineWidth = 1.5;
     ctx.globalAlpha = 0.24;
@@ -251,7 +252,6 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
       ctx.stroke();
     }
 
-    // Glowing Star & Circuit Nodes on Dome
     for (let i = 0; i < 160; i++) {
       const sx = Math.random() * 2048;
       const sy = Math.random() * 1024;
@@ -282,7 +282,6 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
         Math.sin(angle) * 7.5
       );
 
-      // Core Octahedron
       const core = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.68, 0),
         new THREE.MeshBasicMaterial({
@@ -292,7 +291,6 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
       );
       group.add(core);
 
-      // Outer Orbital Halo Ring
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(1.05, 0.015, 12, 64),
         new THREE.MeshBasicMaterial({
@@ -370,20 +368,31 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
     };
     animate();
 
-    const handleResize = () => {
+    // Responsive ResizeObserver for container & fullscreen transitions
+    const syncSize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
     };
-    window.addEventListener("resize", handleResize);
+
+    const resizeObserver = new ResizeObserver(() => syncSize());
+    resizeObserver.observe(container);
+    window.addEventListener("resize", syncSize);
 
     return () => {
       cancelAnimationFrame(animId);
+      resizeObserver.disconnect();
       container.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", syncSize);
+      sphereGeo.dispose();
+      sphereMat.dispose();
       renderer.dispose();
       texture.dispose();
       if (container.contains(renderer.domElement)) {
@@ -395,44 +404,44 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
   return (
     <section
       id="virtual-tour"
-      className="py-16 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto"
+      className="py-14 sm:py-20 lg:py-24 px-4 sm:px-6 max-w-7xl mx-auto overflow-x-clip"
     >
-      <div className="obsidian-glass rounded-3xl p-5 sm:p-10 space-y-6 border border-cyan-400/20 shadow-[0_25px_90px_rgba(0,0,0,0.85)]">
+      <div className="obsidian-glass rounded-2xl sm:rounded-3xl p-4 sm:p-8 lg:p-10 space-y-5 sm:space-y-6 border border-cyan-400/20 shadow-[0_25px_90px_rgba(0,0,0,0.85)]">
         {/* Top Studio Header & Single-Row Room Selector */}
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400">
+        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5 sm:gap-6">
+          <div className="min-w-0 space-y-2">
+            <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono uppercase tracking-widest text-cyan-400">
               <Compass className="w-4 h-4 shrink-0" />
               <span>05 / 360° IMMERSIVE VIRTUAL TOUR</span>
             </div>
-            <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
+            <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight break-words">
               {lang === "en"
                 ? "Explore JUBAYER XUBO Spatial Rooms"
-                : "জুবায়ের এক্সুবো ৩৬০° ভার্চুয়াল ট্যুর"}
+                : "জুবায়ের এক্সুবো ৩৬০° ভার্চুয়াল ট্যুর"}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
+            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
               {lang === "en"
                 ? "Drag 360° around each virtual studio room and inspect interactive engineering nodes below."
-                : "মাউস বা আঙুল দিয়ে ৩৬০° চারপাশে ঘুরিয়ে দেখুন এবং নিচের হটস্পট নোডগুলো ক্লিক করে বিস্তারিত জানুন।"}
+                : "মাউস বা আঙুল দিয়ে ৩৬০° চারপাশে ঘুরিয়ে দেখুন এবং নিচের হটস্পট নোডগুলো ক্লিক করে বিস্তারিত জানুন।"}
             </p>
           </div>
 
           {/* Clean Responsive Room Tabs */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 shrink-0">
             {SPATIAL_ROOMS.map((r) => {
               const isSelected = activeRoom === r.id;
               return (
                 <button
                   key={r.id}
                   onClick={() => setActiveRoom(r.id)}
-                  className={`px-4 py-3 rounded-2xl text-xs font-mono font-bold transition cursor-pointer border text-left flex items-center gap-2.5 ${
+                  className={`px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl text-xs font-mono font-bold transition cursor-pointer border text-left flex items-center gap-2.5 min-w-0 ${
                     isSelected
                       ? "bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 border-cyan-300 shadow-[0_0_24px_rgba(0,243,255,0.35)]"
                       : "bg-white/[0.04] text-slate-300 border-white/10 hover:border-cyan-400/40 hover:text-white"
                   }`}
                 >
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] ${
+                    className={`px-1.5 py-0.5 rounded text-[10px] shrink-0 ${
                       isSelected
                         ? "bg-slate-950/20 text-slate-950"
                         : "bg-white/10 text-cyan-400"
@@ -449,75 +458,104 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
           </div>
         </div>
 
-        {/* 360° Interactive Panorama Viewport */}
+        {/* 360° Interactive Panorama Stage + Responsive Info Cards */}
         <div
           ref={wrapperRef}
-          className={`relative overflow-hidden border border-cyan-400/25 bg-[#030510] touch-none ${
+          className={
             isFullscreen
-              ? "fixed inset-0 z-[100] w-screen h-screen rounded-none border-0"
-              : "rounded-2xl h-[440px] sm:h-[540px] lg:h-[580px] shadow-[inset_0_0_60px_rgba(0,243,255,0.08)]"
-          }`}
+              ? "fixed inset-0 z-[100] w-screen h-screen bg-[#030510] flex flex-col"
+              : "space-y-4"
+          }
         >
+          {/* Unobstructed 360° Panorama Viewport */}
           <div
-            ref={containerRef}
-            className="w-full h-full cursor-grab active:cursor-grabbing"
-          />
+            className={`relative overflow-hidden border border-cyan-400/25 bg-[#030510] touch-none ${
+              isFullscreen
+                ? "flex-1 w-full h-full rounded-none border-0"
+                : "rounded-2xl h-[320px] sm:h-[440px] lg:h-[520px] shadow-[inset_0_0_60px_rgba(0,243,255,0.08)]"
+            }`}
+          >
+            <div
+              ref={containerRef}
+              className="w-full h-full cursor-grab active:cursor-grabbing"
+            />
 
-          {/* Top-Left & Top-Right Live 360° Telemetry HUD */}
-          <div className="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-            <div className="flex items-center gap-2 obsidian-glass px-3.5 py-1.5 rounded-full border border-cyan-400/30 text-[10px] sm:text-xs font-mono text-cyan-300">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>360° SPATIAL DOME</span>
-              <span className="text-white/25">|</span>
-              <span className="text-white">YAW {yawDeg}°</span>
+            {/* Top-Left & Top-Right Live 360° Telemetry HUD */}
+            <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-10 flex items-center justify-between gap-2 pointer-events-none">
+              <div className="flex items-center gap-1.5 sm:gap-2 bg-[#040817]/80 backdrop-blur-md px-2.5 sm:px-3.5 py-1.5 rounded-full border border-cyan-400/30 text-[10px] sm:text-xs font-mono text-cyan-300">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <span>360° DOME</span>
+                <span className="text-white/25">|</span>
+                <span className="text-white">YAW {yawDeg}°</span>
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <button
+                  onClick={() => setAutoPan((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#040817]/80 backdrop-blur-md border border-white/15 hover:border-cyan-400/50 text-[11px] font-mono text-slate-200 cursor-pointer transition"
+                >
+                  {autoPan ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5 text-cyan-400" />
+                      <span className="hidden sm:inline">Auto-Pan</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5 text-emerald-400" />
+                      <span className="hidden sm:inline">Resume</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  onClick={toggleFullscreen}
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#040817]/80 backdrop-blur-md border border-cyan-400/35 hover:bg-cyan-400/20 text-[11px] font-mono font-bold text-cyan-300 cursor-pointer transition"
+                >
+                  {isFullscreen ? (
+                    <>
+                      <Minimize2 className="w-3.5 h-3.5" />
+                      <span>Exit</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span className="hidden xs:inline sm:inline">
+                        Fullscreen
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2 pointer-events-auto">
-              <button
-                onClick={() => setAutoPan((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl obsidian-glass border border-white/15 hover:border-cyan-400/50 text-[11px] font-mono text-slate-200 cursor-pointer transition"
-              >
-                {autoPan ? (
-                  <>
-                    <Pause className="w-3.5 h-3.5 text-cyan-400" />
-                    <span className="hidden sm:inline">Auto-Pan</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="hidden sm:inline">Resume</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                onClick={toggleFullscreen}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl obsidian-glass border border-cyan-400/35 hover:bg-cyan-400/20 text-[11px] font-mono font-bold text-cyan-300 cursor-pointer transition"
-              >
-                {isFullscreen ? (
-                  <>
-                    <Minimize2 className="w-3.5 h-3.5" />
-                    <span>Exit</span>
-                  </>
-                ) : (
-                  <>
-                    <Maximize2 className="w-3.5 h-3.5" />
-                    <span>Fullscreen</span>
-                  </>
-                )}
-              </button>
+            {/* Bottom Drag Hint Inside Canvas */}
+            <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-10 pointer-events-none">
+              <span className="bg-[#040817]/80 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-mono text-slate-300 border border-white/10 inline-flex items-center gap-1.5">
+                <Eye className="w-3 h-3 text-cyan-400 shrink-0" />
+                <span>
+                  {lang === "en"
+                    ? "Drag 360° to look around"
+                    : "চারপাশে দেখতে ৩৬০° ড্র্যাগ করুন"}
+                </span>
+              </span>
             </div>
           </div>
 
-          {/* Interactive Spatial Hotspot Selector Pills (Center-Bottom Overlay) */}
-          <div className="absolute bottom-4 left-4 right-4 z-10 grid lg:grid-cols-12 gap-4 items-end pointer-events-none">
+          {/* Room Info & Interactive Hotspots Cards (Cleanly below canvas so 3D view is 100% clear) */}
+          <div
+            className={
+              isFullscreen
+                ? "p-4 bg-[#030712]/95 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4"
+                : "grid grid-cols-1 lg:grid-cols-12 gap-4"
+            }
+          >
             {/* Room Info Card */}
-            <div className="lg:col-span-5 obsidian-glass rounded-2xl p-4 sm:p-5 border border-white/15 pointer-events-auto space-y-1.5">
+            <div className="min-w-0 lg:col-span-5 rounded-2xl p-4 sm:p-5 bg-white/[0.03] border border-white/15 space-y-1.5">
               <div className="flex items-center gap-2 text-[10px] sm:text-xs font-mono text-cyan-400">
                 <Eye className="w-3.5 h-3.5 shrink-0" />
-                <span>ACTIVE CHAMBER • DRAG TO LOOK AROUND</span>
+                <span>ACTIVE CHAMBER</span>
               </div>
-              <h4 className="font-display font-bold text-white text-base sm:text-lg">
+              <h4 className="font-display font-bold text-white text-base sm:text-lg break-words">
                 {room.code}. {lang === "en" ? room.name : room.nameBn}
               </h4>
               <p className="text-xs text-slate-300 leading-relaxed">
@@ -526,10 +564,10 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
             </div>
 
             {/* Interactive Engineering Nodes Inspector */}
-            <div className="lg:col-span-7 obsidian-glass rounded-2xl p-4 sm:p-5 border border-cyan-400/25 pointer-events-auto space-y-3">
+            <div className="min-w-0 lg:col-span-7 rounded-2xl p-4 sm:p-5 bg-white/[0.03] border border-cyan-400/25 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                  <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0" />
                   <span>
                     {lang === "en"
                       ? "INTERACTIVE ROOM HOTSPOTS"
@@ -555,17 +593,17 @@ export default function VirtualTour({ lang }: VirtualTourProps) {
               </div>
 
               {selectedHotspot && (
-                <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
+                <div className="pt-2.5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="min-w-0">
                     <p className="font-display font-bold text-sm text-white flex items-center gap-1.5">
                       <Info className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                      <span>
+                      <span className="truncate">
                         {lang === "en"
                           ? selectedHotspot.title
                           : selectedHotspot.titleBn}
                       </span>
                     </p>
-                    <p className="text-xs text-slate-300 mt-0.5">
+                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                       {lang === "en"
                         ? selectedHotspot.desc
                         : selectedHotspot.descBn}
