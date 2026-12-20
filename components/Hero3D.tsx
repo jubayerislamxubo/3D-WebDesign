@@ -8,7 +8,6 @@ import {
   ArrowDownRight,
   Box,
   Compass,
-  
   Play,
   Sparkles,
 } from "lucide-react";
@@ -31,25 +30,35 @@ export default function Hero3D({ lang }: Hero3DProps) {
     const container = mountRef.current;
     if (!container) return;
 
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x03040b, 0.038);
+    const getSize = () => ({
+      w: container.clientWidth || window.innerWidth || 1280,
+      h: container.clientHeight || window.innerHeight || 800,
+    });
 
-    const camera = new THREE.PerspectiveCamera(
-      48,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      1000
-    );
+    const { w: initW, h: initH } = getSize();
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030712, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(48, initW / initH, 0.1, 1000);
     camera.position.set(0, 0, 8.2);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setSize(initW, initH);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const coreGroup = new THREE.Group();
     const isDesktop = window.innerWidth >= 1024;
-    coreGroup.position.set(isDesktop ? 2.4 : 0, isDesktop ? 0.1 : -1.1, 0);
+    coreGroup.position.set(isDesktop ? 2.4 : 0, isDesktop ? 0.1 : -1.15, 0);
     coreGroup.scale.setScalar(isDesktop ? 1 : 0.72);
     scene.add(coreGroup);
 
@@ -62,23 +71,21 @@ export default function Hero3D({ lang }: Hero3DProps) {
       clearcoat: 1,
       clearcoatRoughness: 0.08,
       emissive: 0x00f3ff,
-      emissiveIntensity: 0.16,
+      emissiveIntensity: 0.18,
     });
     const icosahedron = new THREE.Mesh(icoGeo, icoMat);
     coreGroup.add(icosahedron);
 
-    
     const wireGeo = new THREE.IcosahedronGeometry(1.62, 1);
     const wireMat = new THREE.MeshBasicMaterial({
       color: 0x00f3ff,
       wireframe: true,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.3,
     });
     const wireMesh = new THREE.Mesh(wireGeo, wireMat);
     coreGroup.add(wireMesh);
 
-    
     const ring1 = new THREE.Mesh(
       new THREE.TorusGeometry(2.35, 0.016, 16, 120),
       new THREE.MeshBasicMaterial({
@@ -101,8 +108,8 @@ export default function Hero3D({ lang }: Hero3DProps) {
     ring2.rotation.y = Math.PI / 3.5;
     coreGroup.add(ring2);
 
-  
-    const starCount = 1400;
+    // Deep Space Starfield & Nebula Particles across the whole site
+    const starCount = 1800;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
 
@@ -112,12 +119,12 @@ export default function Hero3D({ lang }: Hero3DProps) {
 
     for (let i = 0; i < starCount; i++) {
       const i3 = i * 3;
-      starPositions[i3] = (Math.random() - 0.5) * 40;
-      starPositions[i3 + 1] = (Math.random() - 0.5) * 40;
-      starPositions[i3 + 2] = (Math.random() - 0.5) * 40;
+      starPositions[i3] = (Math.random() - 0.5) * 44;
+      starPositions[i3 + 1] = (Math.random() - 0.5) * 44;
+      starPositions[i3 + 2] = (Math.random() - 0.5) * 44;
 
       const pick = Math.random();
-      const chosen = pick < 0.35 ? cyan : pick < 0.7 ? purple : white;
+      const chosen = pick < 0.38 ? cyan : pick < 0.72 ? purple : white;
       starColors[i3] = chosen.r;
       starColors[i3 + 1] = chosen.g;
       starColors[i3 + 2] = chosen.b;
@@ -131,10 +138,10 @@ export default function Hero3D({ lang }: Hero3DProps) {
     starGeo.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
 
     const starMat = new THREE.PointsMaterial({
-      size: 0.055,
+      size: 0.06,
       vertexColors: true,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.85,
     });
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
@@ -154,11 +161,22 @@ export default function Hero3D({ lang }: Hero3DProps) {
     };
     window.addEventListener("mousemove", handleMouseMove);
 
+    // Track full-page scroll so the 3D background animates smoothly through all sections
+    let scrollProgress = 0;
+    const handleScroll = () => {
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
     const ctx = gsap.context(() => {
       gsap.to(coreGroup.position, {
         x: 0,
-        y: 0,
-        z: -1.8,
+        y: 0.2,
+        z: -2.4,
         scrollTrigger: {
           trigger: bloomStageRef.current,
           start: "top 85%",
@@ -259,18 +277,22 @@ export default function Hero3D({ lang }: Hero3DProps) {
     }, sectionRef);
 
     let animId: number;
-    const clock = new THREE.Clock();
+    let time = 0;
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
+      time += 0.016;
 
-      icosahedron.rotation.y = elapsed * 0.24;
-      icosahedron.rotation.x = elapsed * 0.14;
-      wireMesh.rotation.y = -elapsed * 0.18;
-      ring1.rotation.z = elapsed * 0.35;
-      ring2.rotation.x = elapsed * 0.28;
-      stars.rotation.y = elapsed * 0.025;
+      icosahedron.rotation.y = time * 0.24;
+      icosahedron.rotation.x = time * 0.14;
+      wireMesh.rotation.y = -time * 0.18;
+      ring1.rotation.z = time * 0.35;
+      ring2.rotation.x = time * 0.28;
+
+      // Continuous starfield drift + scroll parallax across all sections
+      stars.rotation.y = time * 0.025 + scrollProgress * 1.4;
+      stars.rotation.x = scrollProgress * 0.65;
+      camera.position.y = -scrollProgress * 1.8;
 
       coreGroup.rotation.y += (mouse.x * 0.5 - coreGroup.rotation.y) * 0.05;
       coreGroup.rotation.x += (-mouse.y * 0.35 - coreGroup.rotation.x) * 0.05;
@@ -279,21 +301,27 @@ export default function Hero3D({ lang }: Hero3DProps) {
     };
     animate();
 
-    const handleResize = () => {
+    const syncSize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
+      const { w, h } = getSize();
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setSize(w, h, false);
       const desktop = window.innerWidth >= 1024;
       coreGroup.position.x = desktop ? 2.4 : 0;
       coreGroup.scale.setScalar(desktop ? 1 : 0.72);
     };
-    window.addEventListener("resize", handleResize);
+
+    const resizeObserver = new ResizeObserver(() => syncSize());
+    resizeObserver.observe(container);
+    window.addEventListener("resize", syncSize);
 
     return () => {
       cancelAnimationFrame(animId);
+      resizeObserver.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", syncSize);
       ctx.revert();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
@@ -304,13 +332,14 @@ export default function Hero3D({ lang }: Hero3DProps) {
 
   return (
     <section ref={sectionRef} id="hero" className="relative overflow-hidden">
+      {/* Global Fixed 3D Space Background Visible Across All Sections */}
       <div
         ref={mountRef}
-        className="fixed inset-0 -z-10 pointer-events-none opacity-85"
+        className="fixed inset-0 z-0 pointer-events-none opacity-90"
       />
 
       {/* CHAPTER 01: Flagship Interactive 3D Design Showcase Hero */}
-      <div className="min-h-screen flex items-center pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto">
+      <div className="relative z-10 min-h-screen flex items-center pt-28 sm:pt-32 pb-16 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
           {/* Left Column: Clean Project Value Proposition */}
           <div className="lg:col-span-7 space-y-6 sm:space-y-7">
@@ -319,7 +348,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
               <span className="truncate">
                 {lang === "en"
                   ? "NEXT-GEN SPATIAL WEB • REAL-TIME 3D ENGINE"
-                  : "নেক্সট-জেন স্পেশাল ওয়েব • রিয়েল-টাইম ৩ডি ইঞ্জিন"}
+                  : "নেক্সট-জেন স্পেশাল ওয়েব • রিয়েল-টাইম ৩ডি ইঞ্জিন"}
               </span>
             </div>
 
@@ -338,7 +367,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
                   <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-400 bg-clip-text text-transparent">
                     ইমার্সিভ ৩ডি
                   </span>{" "}
-                  ও ইন্টার‍্যাক্টিভ ওয়েব ডিজাইন।
+                  ও ইন্টার‍্যাক্টিভ ওয়েব ডিজাইন।
                 </>
               )}
             </h1>
@@ -346,7 +375,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
             <p className="text-slate-300 text-sm sm:text-lg max-w-xl leading-relaxed font-normal">
               {lang === "en"
                 ? "Step inside an interactive digital showroom featuring custom GLSL fluid shaders, 360° CAD product configurators, virtual architectural rooms, and real-time 3D telemetry."
-                : "কাস্টম GLSL ফ্লুইড শেডার, ৩৬০° প্রোডাক্ট কনফিগারেটর, ভার্চুয়াল রুম ট্যুর এবং রিয়েল-টাইম ৩ডি ইন্টার‍্যাক্টিভ অভিজ্ঞতা উপভোগ করুন।"}
+                : "কাস্টম GLSL ফ্লুইড শেডার, ৩৬০° প্রোডাক্ট কনফিগারেটর, ভার্চুয়াল রুম ট্যুর এবং রিয়েল-টাইম ৩ডি ইন্টার‍্যাক্টিভ অভিজ্ঞতা উপভোগ করুন।"}
             </p>
 
             {/* Primary Exploration Buttons */}
@@ -374,7 +403,6 @@ export default function Hero3D({ lang }: Hero3DProps) {
               </a>
             </div>
 
-            
             <div className="pt-6 border-t border-white/10 grid grid-cols-3 gap-4 sm:gap-6 max-w-lg">
               <div>
                 <p className="font-mono text-xl sm:text-3xl font-bold text-white">
@@ -389,7 +417,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
                   GLSL
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-400 mt-1">
-                  {lang === "en" ? "Fluid Shaders" : "রিয়েল-টাইম শেডার"}
+                  {lang === "en" ? "Fluid Shaders" : "রিয়েল-টাইম শেডার"}
                 </p>
               </div>
               <div>
@@ -397,7 +425,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
                   360°
                 </p>
                 <p className="text-[11px] sm:text-xs text-slate-400 mt-1">
-                  {lang === "en" ? "Spatial Worlds" : "ভার্চুয়াল ট্যুর"}
+                  {lang === "en" ? "Spatial Worlds" : "ভার্চুয়াল ট্যুর"}
                 </p>
               </div>
             </div>
@@ -445,7 +473,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
       {/* CHAPTER 02: Scroll-Triggered Interactive Feature Showcase Cards */}
       <div
         ref={bloomStageRef}
-        className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-28"
+        className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-28"
       >
         <div className="text-center max-w-xl mx-auto mb-12 sm:mb-14 space-y-2.5">
           <span className="text-[11px] font-mono uppercase tracking-[0.28em] text-cyan-400">
@@ -478,13 +506,13 @@ export default function Hero3D({ lang }: Hero3DProps) {
               <h3 className="font-display text-xl font-bold text-white leading-snug">
                 {lang === "en"
                   ? "Real-Time GLSL Fluid & Shockwaves"
-                  : "রিয়েল-টাইম GLSL ফ্লুইড শেডার"}
+                  : "রিয়েল-টাইম GLSL ফ্লুইড শেডার"}
               </h3>
 
               <p className="text-slate-300 text-xs sm:text-[13px] leading-relaxed">
                 {lang === "en"
                   ? "Manipulate quantum plasma fields, liquid aurora waves, and chromatic RGB dispersion directly inside a GPU-accelerated fragment viewport."
-                  : "মাউস নাড়িয়ে ও ক্লিক করে কোয়ান্টাম প্লাজমা ওয়েভ, লিকুইড অরোরা এবং শকওয়েভ ইফেক্ট সরাসরি নিয়ন্ত্রণ করুন।"}
+                  : "মাউস নাড়িয়ে ও ক্লিক করে কোয়ান্টাম প্লাজমা ওয়েভ, লিকুইড অরোরা এবং শকওয়েভ ইফেক্ট সরাসরি নিয়ন্ত্রণ করুন।"}
               </p>
             </div>
 
@@ -519,7 +547,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
               <p className="text-slate-300 text-xs sm:text-[13px] leading-relaxed">
                 {lang === "en"
                   ? "Rotate 360°, swap anodized metallic finishes, switch studio camera presets, and inspect internal drivers in Exploded CAD View."
-                  : "৩৬০° ঘুরিয়ে কালার পরিবর্তন করুন, ক্যামেরা অ্যাঙ্গেল বদলান এবং Exploded CAD ভিউতে ভেতরের যন্ত্রাংশ দেখুন।"}
+                  : "৩৬০° ঘুরিয়ে কালার পরিবর্তন করুন, ক্যামেরা অ্যাঙ্গেল বদলান এবং Exploded CAD ভিউতে ভেতরের যন্ত্রাংশ দেখুন।"}
               </p>
             </div>
 
@@ -548,7 +576,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
               <h3 className="font-display text-xl font-bold text-white leading-snug">
                 {lang === "en"
                   ? "360° Virtual Worlds & Telemetry"
-                  : "৩৬০° ভার্চুয়াল রুম ও গ্লোব"}
+                  : "৩৬০° ভার্চুয়াল রুম ও গ্লোব"}
               </h3>
 
               <p className="text-slate-300 text-xs sm:text-[13px] leading-relaxed">

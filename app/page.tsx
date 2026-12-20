@@ -19,45 +19,45 @@ export default function HomePage() {
 
   return (
     <main className="relative min-h-screen film-grain bg-[#030712] text-white selection:bg-cyan-400/30">
-      {/* 1. Navigation & Hero */}
+      {/* 1. Navigation & Global 3D Background + Hero */}
       <Navbar lang={lang} setLang={setLang} />
       <Hero3D lang={lang} />
 
       {/* 2. Featured Portfolio & Design Proof */}
-      <div className="border-t border-white/5">
+      <div className="relative z-10 border-t border-white/5">
         <DesignShowcaseSections lang={lang} />
       </div>
 
-      {/* 3. 3:00 AM Rooftop Guitar Jam (রাত ৩টার ছাদের গিটার) */}
-      <div className="border-t border-white/10 bg-gradient-to-b from-slate-950 via-[#050b18] to-slate-950">
+      {/* 3. 3:00 AM Rooftop Guitar Jam */}
+      <div className="relative z-10 border-t border-white/10 bg-[#050b18]/55">
         <MidnightRooftopJam lang={lang} />
       </div>
 
       {/* 4. Architectural Visualization & Virtual Walkthrough */}
-      <div className="border-t border-white/10">
+      <div className="relative z-10 border-t border-white/10">
         <Architecture3D lang={lang} />
         <VirtualTour lang={lang} />
       </div>
 
       {/* 5. Commercial 3D Product & Shader Engineering */}
-      <div className="border-t border-white/10">
+      <div className="relative z-10 border-t border-white/10">
         <Configurator3D lang={lang} />
         <RenderAndMaterialStudio lang={lang} />
         <ShaderLab lang={lang} />
       </div>
 
-      {/* 6. Banyan Flute Sanctuary (বটছায়ায় বাঁশির সুর) — ঠিক GlobeAndGame-এর উপরে */}
-      <div className="border-t border-white/10 bg-gradient-to-b from-slate-950 via-[#041014] to-slate-950">
+      {/* 6. Banyan Flute Sanctuary (বটছায়ায় বাঁশির সুর) */}
+      <div className="relative z-10 border-t border-white/10 bg-[#041014]/55">
         <SereneFluteSanctuary lang={lang} />
       </div>
 
-      {/* 7. Interactive 3D World Map & Country Fly-In (স্ক্রিনশটের সেকশন) */}
-      <div className="border-t border-white/10">
+      {/* 7. Interactive 3D World Map & Country Fly-In */}
+      <div className="relative z-10 border-t border-white/10">
         <GlobeAndGame lang={lang} />
       </div>
 
       {/* 8. AI Assistant & Contact */}
-      <div className="border-t border-white/10">
+      <div className="relative z-10 border-t border-white/10">
         <AiAndContact lang={lang} />
       </div>
     </main>
