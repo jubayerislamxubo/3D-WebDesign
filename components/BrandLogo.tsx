@@ -1,234 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import * as THREE from "three";
+import React, { useRef, useState } from "react";
 
 export default function BrandLogo() {
-  const canvasWrapRef = useRef<HTMLDivElement>(null);
   const logoCardRef = useRef<HTMLDivElement>(null);
-  const hoveredRef = useRef(false);
+  const [hovered, setHovered] = useState(false);
 
-  // 1. True 3D Extruded '3X' Mesh + Beveled Hexagon + Dual Gyro Rings
-  useEffect(() => {
-    const container = canvasWrapRef.current;
-    if (!container) return;
-
-    const size = 60;
-    const scene = new THREE.Scene();
-
-    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
-    camera.position.set(0, 0, 4.6);
-
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
-    renderer.setSize(size, size);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 2, 3));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.45;
-    renderer.domElement.style.display = "block";
-    renderer.domElement.style.width = "100%";
-    renderer.domElement.style.height = "100%";
-    container.innerHTML = "";
-    container.appendChild(renderer.domElement);
-
-    const rootGroup = new THREE.Group();
-    scene.add(rootGroup);
-
-    // Outer Sculpted Obsidian-Metallic Hexagon Shield
-    const outerHexShape = new THREE.Shape();
-    const rOut = 1.32;
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i - Math.PI / 6;
-      const x = Math.cos(a) * rOut;
-      const y = Math.sin(a) * rOut;
-      if (i === 0) outerHexShape.moveTo(x, y);
-      else outerHexShape.lineTo(x, y);
-    }
-    outerHexShape.closePath();
-
-    const outerHexGeo = new THREE.ExtrudeGeometry(outerHexShape, {
-      depth: 0.22,
-      bevelEnabled: true,
-      bevelThickness: 0.06,
-      bevelSize: 0.05,
-      bevelSegments: 3,
-    });
-    outerHexGeo.center();
-
-    const outerHexMat = new THREE.MeshPhysicalMaterial({
-      color: 0x050b1c,
-      metalness: 0.92,
-      roughness: 0.14,
-      clearcoat: 1,
-      clearcoatRoughness: 0.06,
-      emissive: 0x06b6d4,
-      emissiveIntensity: 0.16,
-    });
-    const outerHexMesh = new THREE.Mesh(outerHexGeo, outerHexMat);
-    rootGroup.add(outerHexMesh);
-
-    // Glowing Neon Rim Frame
-    const rimLine = new THREE.LineSegments(
-      new THREE.EdgesGeometry(outerHexGeo, 25),
-      new THREE.LineBasicMaterial({
-        color: 0x22d3ee,
-        transparent: true,
-        opacity: 0.9,
-      })
-    );
-    rimLine.scale.setScalar(1.015);
-    rootGroup.add(rimLine);
-
-    // True 3D Extruded '3' and 'X' Meshes Floating Inside the Shield
-    const build3DMonogram = () => {
-      const monoGroup = new THREE.Group();
-
-      // Shape for '3'
-      const s3 = new THREE.Shape();
-      s3.moveTo(-0.74, 0.44);
-      s3.lineTo(-0.14, 0.44);
-      s3.lineTo(-0.38, 0.12);
-      s3.lineTo(-0.22, 0.12);
-      s3.quadraticCurveTo(-0.08, 0.12, -0.08, -0.08);
-      s3.quadraticCurveTo(-0.08, -0.44, -0.36, -0.44);
-      s3.lineTo(-0.74, -0.44);
-      s3.lineTo(-0.74, -0.26);
-      s3.lineTo(-0.38, -0.26);
-      s3.quadraticCurveTo(-0.26, -0.26, -0.26, -0.1);
-      s3.quadraticCurveTo(-0.26, 0.02, -0.4, 0.02);
-      s3.lineTo(-0.56, 0.02);
-      s3.lineTo(-0.36, 0.27);
-      s3.lineTo(-0.74, 0.27);
-      s3.closePath();
-
-      // Shape for 'X'
-      const sX = new THREE.Shape();
-      sX.moveTo(0.08, 0.44);
-      sX.lineTo(0.28, 0.44);
-      sX.lineTo(0.42, 0.17);
-      sX.lineTo(0.56, 0.44);
-      sX.lineTo(0.76, 0.44);
-      sX.lineTo(0.53, 0.01);
-      sX.lineTo(0.78, -0.44);
-      sX.lineTo(0.58, -0.44);
-      sX.lineTo(0.42, -0.15);
-      sX.lineTo(0.26, -0.44);
-      sX.lineTo(0.06, -0.44);
-      sX.lineTo(0.31, 0.01);
-      sX.closePath();
-
-      const extrudeOpts = {
-        depth: 0.14,
-        bevelEnabled: true,
-        bevelThickness: 0.03,
-        bevelSize: 0.025,
-        bevelSegments: 2,
-      };
-
-      const metalMat = new THREE.MeshPhysicalMaterial({
-        color: 0xffffff,
-        metalness: 0.85,
-        roughness: 0.12,
-        clearcoat: 1,
-        emissive: 0x38bdf8,
-        emissiveIntensity: 0.35,
-      });
-
-      const mesh3 = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(s3, extrudeOpts),
-        metalMat
-      );
-      const meshX = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(sX, extrudeOpts),
-        metalMat
-      );
-
-      mesh3.position.z = 0.14;
-      meshX.position.z = 0.14;
-      monoGroup.add(mesh3, meshX);
-      return monoGroup;
-    };
-
-    const monogram3D = build3DMonogram();
-    rootGroup.add(monogram3D);
-
-    // Dual Smooth Orbital Rings
-    const ringCyan = new THREE.Mesh(
-      new THREE.TorusGeometry(1.62, 0.024, 16, 100),
-      new THREE.MeshBasicMaterial({
-        color: 0x00f3ff,
-        transparent: true,
-        opacity: 0.85,
-      })
-    );
-    ringCyan.rotation.x = Math.PI / 2.6;
-    rootGroup.add(ringCyan);
-
-    const ringPurple = new THREE.Mesh(
-      new THREE.TorusGeometry(1.74, 0.02, 16, 100),
-      new THREE.MeshBasicMaterial({
-        color: 0xc084fc,
-        transparent: true,
-        opacity: 0.78,
-      })
-    );
-    ringPurple.rotation.y = Math.PI / 2.7;
-    rootGroup.add(ringPurple);
-
-    // Dynamic Studio Lights
-    const cyanLight = new THREE.PointLight(0x00f3ff, 26, 15);
-    cyanLight.position.set(-2.5, 2.5, 4);
-    const purpleLight = new THREE.PointLight(0xa855f7, 26, 15);
-    purpleLight.position.set(2.5, -2.5, 4);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-    keyLight.position.set(0, 2, 5);
-    scene.add(cyanLight, purpleLight, keyLight);
-
-    let animId: number;
-    let lastTime = performance.now();
-    let elapsed = 0;
-    let currentSpeed = 1;
-
-    const animate = (now: number) => {
-      animId = requestAnimationFrame(animate);
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      // Smoothly interpolate rotation speed on hover
-      const targetSpeed = hoveredRef.current ? 2.6 : 1.0;
-      currentSpeed += (targetSpeed - currentSpeed) * 0.08;
-      elapsed += dt * currentSpeed;
-
-      // Silky 3D floating motion for the entire hexagon + 3X mesh
-      rootGroup.rotation.y = Math.sin(elapsed * 0.9) * 0.36;
-      rootGroup.rotation.x = Math.cos(elapsed * 0.7) * 0.18;
-      rootGroup.position.y = Math.sin(elapsed * 1.4) * 0.04;
-
-      // Subtle depth pop on 3X letters
-      monogram3D.position.z = Math.sin(elapsed * 1.4) * 0.03;
-
-      // Gyroscope rings smooth spin
-      ringCyan.rotation.z = elapsed * 1.2;
-      ringPurple.rotation.x = elapsed * 1.05;
-      ringPurple.rotation.z = -elapsed * 0.75;
-
-      renderer.render(scene, camera);
-    };
-    animId = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      renderer.dispose();
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
-    };
-  }, []);
-
-  // 2. Interactive 3D Magnetic Tilt on Whole Logo Card
+  // Interactive 3D Magnetic Tilt on Whole Logo Card (Works on Desktop & Mobile Touch)
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = logoCardRef.current;
     if (!el) return;
@@ -239,7 +17,7 @@ export default function BrandLogo() {
   };
 
   const handlePointerLeave = () => {
-    hoveredRef.current = false;
+    setHovered(false);
     const el = logoCardRef.current;
     if (!el) return;
     el.style.transform =
@@ -249,31 +27,174 @@ export default function BrandLogo() {
   return (
     <div
       ref={logoCardRef}
-      onPointerEnter={() => {
-        hoveredRef.current = true;
-      }}
+      onPointerEnter={() => setHovered(true)}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{
         transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
         transformStyle: "preserve-3d",
       }}
-      className="inline-flex items-center gap-3 sm:gap-3.5 group select-none cursor-pointer py-0.5"
+      className="inline-flex items-center gap-2.5 sm:gap-3.5 group select-none cursor-pointer py-0.5"
     >
-      {/* LIVE 3D EXTRUDED '3X' CRYSTAL EMBLEM */}
-      <div className="relative w-12 h-12 sm:w-[54px] sm:h-[54px] flex items-center justify-center shrink-0">
+      {/* 1. CRISP 3D-STYLED '3X' HEXAGON CRYSTAL EMBLEM (Mobile & Desktop Safe) */}
+      <div className="relative w-11 h-11 sm:w-[52px] sm:h-[52px] flex items-center justify-center shrink-0">
+        {/* Ambient Cyan-Purple Glow */}
         <div className="absolute inset-0.5 rounded-full bg-gradient-to-tr from-cyan-400/40 via-sky-400/20 to-purple-500/40 blur-md group-hover:blur-lg group-hover:scale-110 transition-all duration-500" />
-        <div
-          ref={canvasWrapRef}
-          className="relative z-10 w-full h-full pointer-events-none"
-        />
+
+        <svg
+          viewBox="0 0 88 88"
+          className="relative z-10 w-full h-full overflow-visible drop-shadow-[0_3px_12px_rgba(0,243,255,0.42)]"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient
+              id="hexRimGrad"
+              x1="10"
+              y1="10"
+              x2="78"
+              y2="78"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#22d3ee" />
+              <stop offset="50%" stopColor="#38bdf8" />
+              <stop offset="100%" stopColor="#c084fc" />
+            </linearGradient>
+
+            <linearGradient
+              id="hexCoreFill"
+              x1="14"
+              y1="14"
+              x2="74"
+              y2="74"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#081a38" />
+              <stop offset="55%" stopColor="#050b1d" />
+              <stop offset="100%" stopColor="#1b0f36" />
+            </linearGradient>
+
+            <linearGradient
+              id="mono3XChrome"
+              x1="22"
+              y1="30"
+              x2="66"
+              y2="58"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#67e8f9" />
+              <stop offset="50%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#d8b4fe" />
+            </linearGradient>
+          </defs>
+
+          {/* Outer Cyan Gyroscope Ring */}
+          <ellipse
+            cx="44"
+            cy="44"
+            rx="40"
+            ry="14"
+            stroke="#00f3ff"
+            strokeWidth="1.6"
+            strokeDasharray="115 26"
+            opacity="0.88"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="rotate"
+              from="0 44 44"
+              to="360 44 44"
+              dur={hovered ? "3.5s" : "9s"}
+              repeatCount="indefinite"
+            />
+          </ellipse>
+
+          {/* Counter-Rotating Purple Gyroscope Ring */}
+          <ellipse
+            cx="44"
+            cy="44"
+            rx="38"
+            ry="13"
+            stroke="#c084fc"
+            strokeWidth="1.4"
+            strokeDasharray="95 30"
+            opacity="0.78"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="rotate"
+              from="360 44 44"
+              to="0 44 44"
+              dur={hovered ? "4.5s" : "12s"}
+              repeatCount="indefinite"
+            />
+          </ellipse>
+
+          {/* 3D Extruded Back Shadow Hexagon */}
+          <polygon
+            points="45.5,10 74.5,27 74.5,61 45.5,78 16.5,61 16.5,27"
+            fill="#020617"
+            stroke="#a855f7"
+            strokeWidth="1.5"
+            strokeOpacity="0.55"
+            strokeLinejoin="round"
+          />
+
+          {/* Main Beveled Obsidian Hexagon Shield */}
+          <polygon
+            points="44,9 73,26 73,60 44,77 15,60 15,26"
+            fill="url(#hexCoreFill)"
+            stroke="url(#hexRimGrad)"
+            strokeWidth="3.2"
+            strokeLinejoin="round"
+          />
+
+          {/* Inner Architectural Frame */}
+          <polygon
+            points="44,15.5 67,29.2 67,56.8 44,70.5 21,56.8 21,29.2"
+            fill="none"
+            stroke="url(#hexRimGrad)"
+            strokeWidth="1.2"
+            strokeOpacity="0.62"
+            strokeLinejoin="round"
+          />
+
+          {/* 3D Extrusion Depth for '3X' */}
+          <text
+            x="45.5"
+            y="53.5"
+            textAnchor="middle"
+            fill="#06b6d4"
+            opacity="0.75"
+            fontSize="24"
+            fontWeight="900"
+            fontFamily="system-ui, -apple-system, 'Segoe UI', sans-serif"
+            letterSpacing="-0.5"
+          >
+            3X
+          </text>
+
+          {/* Razor-Sharp Front '3X' Monogram */}
+          <text
+            x="44"
+            y="52"
+            textAnchor="middle"
+            fill="url(#mono3XChrome)"
+            fontSize="24"
+            fontWeight="900"
+            fontFamily="system-ui, -apple-system, 'Segoe UI', sans-serif"
+            letterSpacing="-0.5"
+          >
+            3X
+          </text>
+        </svg>
       </div>
 
-      {/* STUDIO 3D-BEVELED WORDMARK + CONTINUOUS SHIMMER BAR */}
+      {/* 2. STUDIO 3D-BEVELED WORDMARK + CONTINUOUS SHIMMER BAR */}
       <div className="flex flex-col justify-center">
         <svg
           viewBox="0 0 322 42"
-          className="h-5 sm:h-[24px] w-auto overflow-visible drop-shadow-[0_3px_14px_rgba(0,243,255,0.3)] group-hover:drop-shadow-[0_4px_18px_rgba(168,85,247,0.5)] transition-all duration-300"
+          className="h-4 sm:h-[23px] w-auto overflow-visible drop-shadow-[0_3px_14px_rgba(0,243,255,0.3)] group-hover:drop-shadow-[0_4px_18px_rgba(168,85,247,0.5)] transition-all duration-300"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -307,7 +228,11 @@ export default function BrandLogo() {
           </defs>
 
           {/* 3D Extruded Depth Layer */}
-          <g transform="translate(2.4, 2.8)" fill="url(#proBevelSide)" opacity="0.9">
+          <g
+            transform="translate(2.4, 2.8)"
+            fill="url(#proBevelSide)"
+            opacity="0.9"
+          >
             <path d="M4 6 H36 L24 17.5 H31 C36.5 17.5 40 20.8 40 25.8 C40 31.2 35.8 35 29.5 35 H4 V28.8 H28 C31.2 28.8 33 27.5 33 25.5 C33 23.5 31.2 22.3 28 22.3 H16.5 L26.5 12.2 H4 V6 Z" />
             <path d="M50 6 H74 C84.5 6 91 11.8 91 20.5 C91 29.2 84.5 35 74 35 H50 V6 Z M57.5 12.2 V28.8 H73 C79.5 28.8 83.3 25.5 83.3 20.5 C83.3 15.5 79.5 12.2 73 12.2 H57.5 Z" />
             <path d="M102 17.5 H124 V23.5 H102 V17.5 Z" />
