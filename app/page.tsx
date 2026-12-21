@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Navbar from "@/components/Navbar";
 import Hero3D from "@/components/Hero3D";
+import Viewport3DWrapper from "@/components/Viewport3DWrapper";
 import DesignShowcaseSections from "@/components/DesignShowcaseSections";
 import CozyTeaLounge3D from "@/components/CozyTeaLounge3D";
 import MidnightRooftopJam from "@/components/MidnightRooftopJam";
@@ -20,46 +21,66 @@ export default function HomePage() {
 
   return (
     <main className="relative min-h-screen film-grain bg-[#030712] text-white selection:bg-cyan-400/30">
-      {/* 1. Navigation & Global 3D Background + Hero */}
+      {/* 1. Navigation & Global 3D Background + Hero (Always Active) */}
       <Navbar lang={lang} setLang={setLang} />
       <Hero3D lang={lang} />
 
       {/* 2. Featured Portfolio & Design Proof */}
       <div className="relative z-10 border-t border-white/5">
-        <DesignShowcaseSections lang={lang} />
+        <Viewport3DWrapper minHeight="620px">
+          <DesignShowcaseSections lang={lang} />
+        </Viewport3DWrapper>
       </div>
 
-      {/* 3. Cozy 3D Living Room Tea Lounge (সোফায় বসে ২ জনের চায়ের আড্ডা) */}
+      {/* 3. Cozy 3D Living Room Tea Lounge */}
       <div className="relative z-10 border-t border-white/10 bg-[#03140e]/55">
-        <CozyTeaLounge3D lang={lang} />
+        <Viewport3DWrapper minHeight="600px">
+          <CozyTeaLounge3D lang={lang} />
+        </Viewport3DWrapper>
       </div>
 
       {/* 4. 3:00 AM Rooftop Guitar Jam */}
       <div className="relative z-10 border-t border-white/10 bg-[#050b18]/55">
-        <MidnightRooftopJam lang={lang} />
+        <Viewport3DWrapper minHeight="600px">
+          <MidnightRooftopJam lang={lang} />
+        </Viewport3DWrapper>
       </div>
 
       {/* 5. Architectural Visualization & Virtual Walkthrough */}
       <div className="relative z-10 border-t border-white/10">
-        <Architecture3D lang={lang} />
-        <VirtualTour lang={lang} />
+        <Viewport3DWrapper minHeight="580px">
+          <Architecture3D lang={lang} />
+        </Viewport3DWrapper>
+        <Viewport3DWrapper minHeight="580px">
+          <VirtualTour lang={lang} />
+        </Viewport3DWrapper>
       </div>
 
       {/* 6. Commercial 3D Product & Shader Engineering */}
       <div className="relative z-10 border-t border-white/10">
-        <Configurator3D lang={lang} />
-        <RenderAndMaterialStudio lang={lang} />
-        <ShaderLab lang={lang} />
+        <Viewport3DWrapper minHeight="580px">
+          <Configurator3D lang={lang} />
+        </Viewport3DWrapper>
+        <Viewport3DWrapper minHeight="560px">
+          <RenderAndMaterialStudio lang={lang} />
+        </Viewport3DWrapper>
+        <Viewport3DWrapper minHeight="560px">
+          <ShaderLab lang={lang} />
+        </Viewport3DWrapper>
       </div>
 
-      {/* 7. Banyan Flute Sanctuary (বটছায়ায় বাঁশির সুর) */}
+      {/* 7. Banyan Flute Sanctuary */}
       <div className="relative z-10 border-t border-white/10 bg-[#041014]/55">
-        <SereneFluteSanctuary lang={lang} />
+        <Viewport3DWrapper minHeight="580px">
+          <SereneFluteSanctuary lang={lang} />
+        </Viewport3DWrapper>
       </div>
 
       {/* 8. Interactive 3D World Map & Country Fly-In */}
       <div className="relative z-10 border-t border-white/10">
-        <GlobeAndGame lang={lang} />
+        <Viewport3DWrapper minHeight="600px">
+          <GlobeAndGame lang={lang} />
+        </Viewport3DWrapper>
       </div>
 
       {/* 9. AI Assistant & Contact */}

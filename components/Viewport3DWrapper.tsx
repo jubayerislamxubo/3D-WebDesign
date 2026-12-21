@@ -5,20 +5,6 @@ import React, { useEffect, useRef, useState } from "react";
 interface Viewport3DWrapperProps {
   children: React.ReactNode;
   minHeight?: string;
-  sectionLabel?: string;
-}
-
-// Global Staggered Boot Queue: boots heavy 3D sections one-by-one in the background
-// while the user reads the Hero section, so there is ZERO waiting when scrolling!
-let globalBootSlot = 0;
-
-function isHandheldDevice(): boolean {
-  if (typeof window === "undefined") return false;
-  const ua = navigator.userAgent || "";
-  const isPhoneUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-    ua
-  );
-  return isPhoneUA || window.innerWidth < 768;
 }
 
 export default function Viewport3DWrapper({
@@ -26,75 +12,68 @@ export default function Viewport3DWrapper({
   minHeight = "560px",
 }: Viewport3DWrapperProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState<boolean>(false);
-  const [booted, setBooted] = useState<boolean>(true);
-  const [inViewport, setInViewport] = useState<boolean>(true);
+
+  // Always true by default -> Laptop/Desktop renders immediately with ZERO loading state
+  const [shouldRender, setShouldRender] = useState<boolean>(true);
+  const [isMobilePhone, setIsMobilePhone] = useState<boolean>(false);
 
   useEffect(() => {
-    const mobile = isHandheldDevice();
-    setIsMobile(mobile);
+    // Only true on actual mobile phones (Android / iPhone / narrow mobile screen)
+    const ua = navigator.userAgent || "";
+    const handheld =
+      /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+      window.innerWidth < 640;
 
-    if (!mobile) {
-      // Laptop / Desktop: Instant 100% native execution
-      setBooted(true);
-      setInViewport(true);
+    if (!handheld) {
+      // Laptop / Desktop: Keep true forever, zero interference
+      setIsMobilePhone(false);
+      setShouldRender(true);
       return;
     }
 
-    // Mobile: Start unbooted, then warm up smoothly in background queue (1 every 320ms)
-    setBooted(false);
-    const slotIndex = globalBootSlot++;
-    const delayMs = 350 + slotIndex * 320;
+    // Mobile Phone: Manage WebGL context limit so Hero3D background never turns white
+    setIsMobilePhone(true);
 
-    const bootTimer = setTimeout(() => {
-      setBooted(true);
-    }, delayMs);
-
-    return () => clearTimeout(bootTimer);
-  }, []);
-
-  // Keep alive once booted; only pause GPU paint when far off-screen
-  useEffect(() => {
-    if (!isMobile || !booted) return;
     const el = containerRef.current;
     if (!el) return;
 
+    // Immediately check if already near top of screen on initial load
+    const rect = el.getBoundingClientRect();
+    const nearInitialView = rect.top < window.innerHeight + 600;
+    setShouldRender(nearInitialView);
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setInViewport(entry.isIntersecting);
+        setShouldRender(entry.isIntersecting);
       },
       {
-        rootMargin: "900px 0px 900px 0px",
+        // Preload 650px before user scrolls to it -> seamless, no waiting
+        rootMargin: "650px 0px 650px 0px",
         threshold: 0.01,
       }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [isMobile, booted]);
+  }, []);
 
-  // Laptop / Desktop: Zero wrapper overhead
-  if (!isMobile) {
+  // Laptop / Desktop: Pure native render
+  if (!isMobilePhone) {
     return <>{children}</>;
   }
 
   return (
     <div
       ref={containerRef}
-      style={{
-        minHeight: booted ? undefined : minHeight,
-        contentVisibility: inViewport ? "visible" : "auto",
-      }}
-      className="relative w-full"
+      style={{ minHeight: shouldRender ? undefined : minHeight }}
+      className="w-full relative"
     >
-      {booted ? (
-        <div className="transition-opacity duration-500 ease-out opacity-100">
-          {children}
-        </div>
+      {shouldRender ? (
+        children
       ) : (
         <div
           style={{ minHeight }}
-          className="w-full bg-gradient-to-b from-[#030712] via-[#050c1d] to-[#030712]"
+          className="w-full bg-gradient-to-b from-[#030712] via-[#060e20] to-[#030712]"
         />
       )}
     </div>
