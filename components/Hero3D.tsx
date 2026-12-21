@@ -557,7 +557,7 @@ export default function Hero3D({ lang }: Hero3DProps) {
             </div>
           </a>
 
-          {/* CARD 03 */}
+         
           <a
             href="#virtual-tour"
             ref={cardRightRef as unknown as React.RefObject<HTMLAnchorElement>}
