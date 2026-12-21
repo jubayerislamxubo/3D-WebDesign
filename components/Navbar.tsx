@@ -49,7 +49,7 @@ const OS_MODULES = [
     titleEn: "Interactive GLSL Shader Lab",
     titleBn: "ইন্টারেক্টিভ GLSL শেডার ল্যাব",
     descEn: "Real-time GPU fragment shaders, plasma & liquid distortion",
-    descBn: "রিয়েল-টাইম জিপিইউ শেডার ও লিকুইড ডিস্টরশন",
+    descBn: "রিয়েল-টাইম জিপিইউ শেডার ও লিকুইড ডিস্টরশন",
     tag: "GPU SHADER",
     icon: Layers,
     accent: "text-purple-400 border-purple-400/30 bg-purple-400/10",
@@ -60,7 +60,7 @@ const OS_MODULES = [
     titleEn: "3D Spatial Product Configurator",
     titleBn: "৩ডি স্পেশাল প্রোডাক্ট স্টুডিও",
     descEn: "Inspect and customize 3D hardware in real-time lighting",
-    descBn: "রিয়েল-টাইম ৩ডি লাইটিংয়ে প্রোডাক্ট কাস্টমাইজ করুন",
+    descBn: "রিয়েল-টাইম ৩ডি লাইটিংয়ে প্রোডাক্ট কাস্টমাইজ করুন",
     tag: "3D MESH",
     icon: Box,
     accent: "text-sky-400 border-sky-400/30 bg-sky-400/10",
@@ -69,9 +69,9 @@ const OS_MODULES = [
     id: "tour",
     href: "#virtual-tour",
     titleEn: "360° Spatial Virtual Rooms",
-    titleBn: "৩৬০° স্পেশাল ভার্চুয়াল রুম",
+    titleBn: "৩৬০° স্পেশাল ভার্চুয়াল রুম",
     descEn: "Step inside panoramic futuristic environments",
-    descBn: "প্যানোরামিক ফিউচারিস্টিক ভার্চুয়াল রুমে প্রবেশ করুন",
+    descBn: "প্যানোরামিক ফিউচারিস্টিক ভার্চুয়াল রুমে প্রবেশ করুন",
     tag: "360° VR",
     icon: Compass,
     accent: "text-emerald-400 border-emerald-400/30 bg-emerald-400/10",
@@ -80,7 +80,7 @@ const OS_MODULES = [
     id: "game",
     href: "#telemetry",
     titleEn: "VOID DRIFT 3D // Starfighter",
-    titleBn: "ভয়েড ড্রিফট ৩ডি // স্পেস গেম",
+    titleBn: "ভয়েড ড্রিফট ৩ডি // স্পেস গেম",
     descEn: "Full-screen 3D WebGL space interceptor arcade",
     descBn: "ফুল-স্ক্রিন ৩ডি মহাকাশ আর্কেড গেম খেলুন",
     tag: "60 FPS 3D",
@@ -121,7 +121,7 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
     <>
       <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
         <nav className="max-w-7xl mx-auto obsidian-glass rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-3 border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
-          {/* Brand Logo */}
+          {/* Brand Logo (3X + 3D-XUBO) */}
           <a href="#hero" onClick={() => setMobileOpen(false)}>
             <BrandLogo />
           </a>
@@ -228,7 +228,7 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
                 </div>
                 <div>
                   <p className="font-display font-bold text-xs sm:text-sm text-white tracking-wide flex items-center gap-2">
-                    <span> XUBO // SPATIAL OS v3.0</span>
+                    <span>3D-XUBO // SPATIAL OS v3.0</span>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-400 font-mono text-[9px]">
                       ONLINE
                     </span>
@@ -249,7 +249,6 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
               </button>
             </div>
 
-            
             <div className="p-4 sm:p-5 space-y-2.5 max-h-[65vh] overflow-y-auto">
               {OS_MODULES.map((mod) => {
                 const Icon = mod.icon;
@@ -293,7 +292,7 @@ export default function Navbar({ lang, setLang }: NavbarProps) {
                 <span>
                   {lang === "en"
                     ? "PRESS ESC TO CLOSE • CTRL+K ANYTIME"
-                    : "বন্ধ করতে ESC চাপুন • যেকোনো সময় CTRL+K"}
+                    : "বন্ধ করতে ESC চাপুন • যেকোনো সময় CTRL+K"}
                 </span>
               </span>
               <span className="text-cyan-400 flex items-center gap-1">

@@ -21,7 +21,7 @@ const hindSiliguri = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
-  title: "JUBAYER XUBO — Interactive 3D & Full-Stack Creative Studio",
+  title: "3D-WebDesign— Interactive 3D & Full-Stack Creative Studio",
   description:
     "Md. Jubayer Islam (JUBAYER XUBO) — MERN Stack, Next.js, Three.js & WebGL Interactive Digital Experiences.",
 };
