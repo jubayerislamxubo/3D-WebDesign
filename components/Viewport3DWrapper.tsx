@@ -1,10 +1,19 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 interface Viewport3DWrapperProps {
   children: React.ReactNode;
   minHeight?: string;
+}
+
+function checkIsPhone(): boolean {
+  if (typeof window === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return (
+    /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+    window.innerWidth < 640
+  );
 }
 
 export default function Viewport3DWrapper({
@@ -12,53 +21,40 @@ export default function Viewport3DWrapper({
   minHeight = "560px",
 }: Viewport3DWrapperProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Always true by default -> Laptop/Desktop renders immediately with ZERO loading state
+  const [isPhone, setIsPhone] = useState<boolean>(false);
   const [shouldRender, setShouldRender] = useState<boolean>(true);
-  const [isMobilePhone, setIsMobilePhone] = useState<boolean>(false);
+
+  // Run BEFORE browser paints on client so mobile NEVER mounts all 12 canvases at once
+  useLayoutEffect(() => {
+    const phone = checkIsPhone();
+    setIsPhone(phone);
+    if (phone) {
+      setShouldRender(false);
+    }
+  }, []);
 
   useEffect(() => {
-    // Only true on actual mobile phones (Android / iPhone / narrow mobile screen)
-    const ua = navigator.userAgent || "";
-    const handheld =
-      /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
-      window.innerWidth < 640;
-
-    if (!handheld) {
-      // Laptop / Desktop: Keep true forever, zero interference
-      setIsMobilePhone(false);
-      setShouldRender(true);
-      return;
-    }
-
-    // Mobile Phone: Manage WebGL context limit so Hero3D background never turns white
-    setIsMobilePhone(true);
-
+    if (!isPhone) return;
     const el = containerRef.current;
     if (!el) return;
-
-    // Immediately check if already near top of screen on initial load
-    const rect = el.getBoundingClientRect();
-    const nearInitialView = rect.top < window.innerHeight + 600;
-    setShouldRender(nearInitialView);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setShouldRender(entry.isIntersecting);
       },
       {
-        // Preload 650px before user scrolls to it -> seamless, no waiting
-        rootMargin: "650px 0px 650px 0px",
+        // Preload 400px before scrolling into view (keeps max 2-3 WebGL canvases alive on phone)
+        rootMargin: "400px 0px 400px 0px",
         threshold: 0.01,
       }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [isPhone]);
 
-  // Laptop / Desktop: Pure native render
-  if (!isMobilePhone) {
+  // Laptop / Desktop: 100% instant native render, zero loading state
+  if (!isPhone) {
     return <>{children}</>;
   }
 
