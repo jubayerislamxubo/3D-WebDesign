@@ -6,6 +6,7 @@ import Hero3D from "@/components/Hero3D";
 import Viewport3DWrapper from "@/components/Viewport3DWrapper";
 import DesignShowcaseSections from "@/components/DesignShowcaseSections";
 import CozyTeaLounge3D from "@/components/CozyTeaLounge3D";
+import RooftopCADDecorations from "@/components/RooftopCADDecorations";
 import MidnightRooftopJam from "@/components/MidnightRooftopJam";
 import Architecture3D from "@/components/Architecture3D";
 import VirtualTour from "@/components/VirtualTour";
@@ -33,14 +34,30 @@ export default function HomePage() {
       </div>
 
       {/* 3. Cozy 3D Living Room Tea Lounge */}
-      <div className="relative z-10 border-t border-white/10 bg-[#03140e]/55">
+      <div
+        id="tea-lounge"
+        className="relative z-10 scroll-mt-20 border-t border-white/10 bg-[#03140e]/55"
+      >
         <Viewport3DWrapper minHeight="600px">
           <CozyTeaLounge3D lang={lang} />
         </Viewport3DWrapper>
       </div>
 
+      {/* 3.5. Interactive 3D Rooftop & CAD Decorations Studio */}
+      <div
+        id="rooftop-cad"
+        className="relative z-10 scroll-mt-20 border-t border-white/10 bg-[#04091a]/65"
+      >
+        <Viewport3DWrapper minHeight="620px">
+          <RooftopCADDecorations lang={lang} />
+        </Viewport3DWrapper>
+      </div>
+
       {/* 4. 3:00 AM Rooftop Guitar Jam */}
-      <div className="relative z-10 border-t border-white/10 bg-[#050b18]/55">
+      <div
+        id="rooftop-jam"
+        className="relative z-10 scroll-mt-20 border-t border-white/10 bg-[#050b18]/55"
+      >
         <Viewport3DWrapper minHeight="600px">
           <MidnightRooftopJam lang={lang} />
         </Viewport3DWrapper>

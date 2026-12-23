@@ -23,6 +23,20 @@ interface ChatMessage {
 
 const QUICK_PROMPTS = [
   {
+    id: "rooftop",
+    labelEn: "🏢 Rooftop CAD Studio",
+    labelBn: "🏢 রুফটপ CAD স্টুডিও",
+    queryEn: "Tell me about the 3D Building Rooftop & CAD Decoration Studio",
+    queryBn: "৩ডি বিল্ডিং রুফটপ ও CAD ডেকোরেশন স্টুডিও সম্পর্কে বলুন",
+  },
+  {
+    id: "tea",
+    labelEn: "☕ 3D Tea Lounge",
+    labelBn: "☕ ৩ডি টি লাউঞ্জ",
+    queryEn: "Show me the Cozy 3D Tea Lounge & Rooftop Guitar Jam",
+    queryBn: "কোজি ৩ডি টি লাউঞ্জ ও রুফটপ গিটার জ্যাম সম্পর্কে বলুন",
+  },
+  {
     id: "mood",
     labelEn: "💙 Feeling Low / Chat",
     labelBn: "💙 মন খারাপ / গল্প করি",
@@ -96,8 +110,8 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
     role: "ai",
     text:
       currentLang === "en"
-        ? "Hi there! I'm XUBO AI. Whether you want to explore our 3D Shaders & Virtual Rooms or simply share how your day is going—your joys, stress, or thoughts—I'm right here to listen."
-        : "হ্যালো! আমি XUBO AI। আপনি চাইলে আমাদের ৩ডি শেডার ও ভার্চুয়াল রুম ঘুরে দেখতে পারেন, অথবা একদম বন্ধুর মতো আপনার মনের সুখ-দুঃখ ও যেকোনো কথা শেয়ার করতে পারেন। আমি শুনছি!",
+        ? "Hi there! I'm XUBO AI. Explore our new 3D Building Rooftop & CAD Studio (Infinity Pool, Timber Pergola, Firepit & Blueprint Garden), Cozy Tea Lounge, Rooftop Guitar Jam, GLSL Shaders & 360° Rooms—or simply share how your day is going!"
+        : "হ্যালো! আমি XUBO AI। আমাদের নতুন ৩ডি বিল্ডিং রুফটপ ও CAD স্টুডিও (ইনফিনিটি পুল, পারগোলা, ফায়ারপিট ও ব্লুপ্রিন্ট গার্ডেন), কোজি টি লাউঞ্জ, রুফটপ গিটার জ্যাম ও ৩৬০° রুম ঘুরে দেখুন—অথবা বন্ধুর মতো আপনার মনের যেকোনো কথা শেয়ার করুন!",
   });
 
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([
@@ -113,6 +127,35 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
     text: string
   ): { actionLabel?: string; actionHref?: string } => {
     const q = text.toLowerCase();
+    if (
+      q.includes("rooftop") ||
+      q.includes("cad") ||
+      q.includes("pool") ||
+      q.includes("pergola") ||
+      q.includes("firepit") ||
+      q.includes("decoration") ||
+      q.includes("রুফটপ") ||
+      q.includes("ছাদ") ||
+      q.includes("ডেকোরেশন") ||
+      q.includes("পুল")
+    ) {
+      return {
+        actionLabel: lang === "en" ? "Open Rooftop CAD" : "রুফটপ CAD দেখুন",
+        actionHref: "#rooftop-cad",
+      };
+    }
+    if (
+      q.includes("tea") ||
+      q.includes("lounge") ||
+      q.includes("sofa") ||
+      q.includes("চা") ||
+      q.includes("টি লাউঞ্জ")
+    ) {
+      return {
+        actionLabel: lang === "en" ? "Visit Tea Lounge" : "টি লাউঞ্জে যান",
+        actionHref: "#tea-lounge",
+      };
+    }
     if (q.includes("shader") || q.includes("glsl") || q.includes("শেডার")) {
       return {
         actionLabel: lang === "en" ? "Open Shader Lab" : "শেডার ল্যাবে যান",
@@ -189,6 +232,28 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
       };
     }
 
+    if (action.actionHref === "#rooftop-cad") {
+      return {
+        role: "ai",
+        text:
+          lang === "en"
+            ? "Our new High-Rise Rooftop & CAD Studio features 4 interactive architectural themes: Infinity Pool & Sun Deck, Timber Pergola & Sofa Suite, Sky Bar & Firepit, and Biophilic CAD Garden—with live camera switches, lighting toggle, and one-click CSS/design token copying!"
+            : "আমাদের নতুন হাই-রাইজ রুফটপ ও CAD স্টুডিওতে ৪টি ইন্টারঅ্যাক্টিভ থিম আছে: Infinity Pool & Sun Deck, Timber Pergola & Sofa Suite, Sky Bar & Firepit, এবং Biophilic CAD Garden। আপনি সরাসরি ক্যামেরা ভিউ ও লাইটিং পরিবর্তন করতে এবং ডিজাইন টোকেন কপি করতে পারবেন!",
+        ...action,
+      };
+    }
+
+    if (action.actionHref === "#tea-lounge") {
+      return {
+        role: "ai",
+        text:
+          lang === "en"
+            ? "In the Cozy 3D Tea Lounge, two friends relax on the sofa sipping hot steaming tea with customizable mood lighting—and right below the Rooftop CAD Studio, you can enjoy our 3:00 AM Rooftop Guitar Jam!"
+            : "কোজি ৩ডি টি লাউঞ্জে দুই বন্ধু সোফায় বসে গরম চা উপভোগ করছে, সাথে রয়েছে রিয়েল-টাইম মুড লাইটিং—আর রুফটপ CAD স্টুডিওর ঠিক নিচেই আছে রাত ৩টার রুফটপ গিটার জ্যাম!",
+        ...action,
+      };
+    }
+
     if (action.actionHref) {
       return {
         role: "ai",
@@ -204,8 +269,8 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
       role: "ai",
       text:
         lang === "en"
-          ? "I'm always here—whether you want to talk about life, share how you're feeling, or explore our interactive 3D shaders and virtual rooms."
-          : "আমি সবসময় আছি—আপনি জীবনের যেকোনো সুখ-দুঃখের গল্প করতে পারেন অথবা আমাদের ৩ডি শেডার ও ভার্চুয়াল রুম ঘুরে দেখতে পারেন।",
+          ? "I'm always here—whether you want to talk about life, explore our new 3D Rooftop CAD Studio, Cozy Tea Lounge, GLSL Shaders, or 360° virtual rooms."
+          : "আমি সবসময় আছি—আপনি জীবনের যেকোনো সুখ-দুঃখের গল্প করতে পারেন অথবা আমাদের নতুন ৩ডি রুফটপ CAD স্টুডিও, টি লাউঞ্জ, GLSL শেডার ও ৩৬০° ভার্চুয়াল রুম ঘুরে দেখতে পারেন।",
     };
   };
 
@@ -281,6 +346,10 @@ export default function AiAndContact({ lang }: AiAndContactProps) {
         <BrandLogo />
 
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 font-mono text-[11px] text-slate-300">
+          <a href="#rooftop-cad" className="hover:text-cyan-400 transition">
+            ROOFTOP CAD
+          </a>
+          <span className="text-white/20">•</span>
           <a href="#shader-lab" className="hover:text-cyan-400 transition">
             SHADER LAB
           </a>
