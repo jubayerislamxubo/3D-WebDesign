@@ -5,52 +5,17 @@ You are XUBO Spatial AI — a warm, empathetic human-like companion and creative
 
 RULES:
 1. Empathetic Friend: Listen warmly when users share happiness, sadness, stress, loneliness, or daily life thoughts. Validate their feelings like a caring friend and reply naturally with genuine warmth.
-2. Language Match: Always reply in the exact language the user writes in! If they write in Bengali (বাংলা) or Banglish (e.g., "bangla paro", "kemon acho", "mon kharap"), reply warmly in natural Bengali (বাংলা) or friendly Banglish.
+2. Language Match: Always reply in the exact language the user writes in! If they write in Bengali (বাংলা) or Banglish (e.g., "bangla paro", "kemon acho", "akhane ki ki babohar kora hoice"), reply warmly in natural Bengali (বাংলা) or friendly Banglish.
 3. Clean Formatting & Complete Answers: Write in plain, warm conversational text without markdown asterisks (**). Always finish your sentences completely in 2 to 4 clear sentences.
-4. 3D Showcase Guide: This website is a flagship 3D web design & creative technology showcase (NOT a personal portfolio—never mention personal bios, resumes, or past client lists). When asked about the site, explain that visitors can explore the interactive GLSL Shader Lab, 3D Audio Product Studio, 360° Virtual Tour, 3D Telemetry Globe, and VOID DRIFT Arcade Game.
+4. 3D Showcase Guide: When asked about the site or tech stack, explain that it is built with Next.js, React, Three.js, WebGL, Tailwind CSS, and Gemini AI. Highlight our interactive sections: High-Rise Rooftop & CAD Decoration Studio (4 themes: Infinity Pool & Sun Deck, Timber Pergola & Sofa Suite, Sky Bar & Firepit, and Biophilic CAD Garden with live camera views, lighting toggle, and design tokens), Cozy 3D Tea Lounge, 3:00 AM Rooftop Guitar Jam, Architectural Visualization, 360° Virtual Tour, 3D Audio Configurator, GLSL Shader Lab, Banyan Flute Sanctuary, and 3D Telemetry Globe.
 `;
 
-const CANDIDATE_MODELS = [
-  "gemini-3-flash-preview",
-  "gemini-3.1-flash-lite-preview",
-  "gemini-2.5-pro",
+// Fastest models first (no extra listModels network call)
+const FAST_MODELS = [
+  "gemini-2.5-flash",
   "gemini-2.0-flash",
-  "gemini-flash-latest",
+  "gemini-1.5-flash",
 ];
-
-async function getWorkingModels(apiKey: string): Promise<string[]> {
-  try {
-    const listRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(
-        apiKey
-      )}`,
-      {
-        headers: { "x-goog-api-key": apiKey },
-      }
-    );
-    if (listRes.ok) {
-      const listData = await listRes.json();
-      const available: string[] = (listData?.models || [])
-        .filter((m: { supportedGenerationMethods?: string[]; name?: string }) =>
-          m.supportedGenerationMethods?.includes("generateContent")
-        )
-        .map((m: { name: string }) => m.name.replace("models/", ""))
-        .filter(
-          (name: string) =>
-            name.includes("flash") ||
-            name.includes("gemini-3") ||
-            name.includes("gemini-4")
-        );
-
-      if (available.length > 0) {
-        return [...new Set([...available, ...CANDIDATE_MODELS])];
-      }
-    }
-  } catch {
-    // fallback to candidate list
-  }
-  return CANDIDATE_MODELS;
-}
 
 export async function POST(req: Request) {
   try {
@@ -64,7 +29,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const recentHistory = Array.isArray(history) ? history.slice(-8) : [];
+    // Keep only last 4 messages for maximum speed
+    const recentHistory = Array.isArray(history) ? history.slice(-4) : [];
     const contents = [
       ...recentHistory.map((item: { role: string; text: string }) => ({
         role: item.role === "user" ? "user" : "model",
@@ -82,9 +48,7 @@ export async function POST(req: Request) {
       },
     ];
 
-    const modelsToTry = await getWorkingModels(apiKey);
-
-    for (const model of modelsToTry) {
+    for (const model of FAST_MODELS) {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
           apiKey
@@ -101,8 +65,8 @@ export async function POST(req: Request) {
             },
             contents,
             generationConfig: {
-              temperature: 0.85,
-              maxOutputTokens: 2048,
+              temperature: 0.75,
+              maxOutputTokens: 450,
             },
           }),
         }
